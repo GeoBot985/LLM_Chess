@@ -1,17 +1,13 @@
 import unittest
 from unittest.mock import MagicMock, patch
-import sys
-import os
 import chess
 import threading
 from dataclasses import replace
 
-# Add project root to path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 from src.controller.game_controller import GameController, GameState
 from src.llm.player import LLMPlayer
 from src.llm.ollama_adapter import MoveParseError
+from src.llm.move_resolver import MoveResolver
 from src.prompt.prompt_profiles import DEFAULT_STRICT
 from src.prompt.prompt_builder import build_legal_move_options
 
@@ -98,7 +94,8 @@ class TestGameController(unittest.TestCase):
 
     def test_unique_square_helper_resolves_single_legal_match(self):
         self.controller.board.reset()
-        move = self.controller._try_parse_unique_square_response("e4")
+        resolver = MoveResolver(self.controller.board)
+        move = resolver._try_unique_destination("e4")
         self.assertIsNotNone(move)
         self.assertEqual(move.uci(), "e2e4")
 
@@ -109,7 +106,8 @@ class TestGameController(unittest.TestCase):
 
     def test_piece_square_helper_resolves_unique_legal_move(self):
         self.controller.board = chess.Board("r1bqkb1r/ppp2p1N/3p3P/4p3/1n5P/8/PPPPPP2/RNBQKB1R b KQkq - 0 7")
-        move = self.controller._try_parse_piece_square_response("Bd7")
+        resolver = MoveResolver(self.controller.board)
+        move = resolver._try_piece_square("Bd7")
         self.assertIsNotNone(move)
         self.assertEqual(move.uci(), "c8d7")
 

@@ -1,9 +1,13 @@
-import sys
-import os
-import threading
+#!/usr/bin/env python3
+"""Entry point for LLM Chess.
 
-# Add project root to path so `src` is imported as a package without shadowing stdlib modules.
-sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
+Run directly:
+    python run.py
+
+Or after `pip install -e .`:
+    llm-chess
+"""
+import threading
 
 from src.config import (
     WHITE_MODEL_NAME,
@@ -59,9 +63,12 @@ def _load_models_async(app, white_player, black_player):
 
 
 def main():
-    # Create adapters and players
-    white_adapter = OllamaAdapter(model_name=WHITE_MODEL_NAME, base_url=OLLAMA_BASE_URL, timeout=MODEL_TIMEOUT_SECONDS)
-    black_adapter = OllamaAdapter(model_name=BLACK_MODEL_NAME, base_url=OLLAMA_BASE_URL, timeout=MODEL_TIMEOUT_SECONDS)
+    white_adapter = OllamaAdapter(
+        model_name=WHITE_MODEL_NAME, base_url=OLLAMA_BASE_URL, timeout=MODEL_TIMEOUT_SECONDS
+    )
+    black_adapter = OllamaAdapter(
+        model_name=BLACK_MODEL_NAME, base_url=OLLAMA_BASE_URL, timeout=MODEL_TIMEOUT_SECONDS
+    )
 
     white_settings = get_model_prompt_settings(WHITE_MODEL_NAME)
     black_settings = get_model_prompt_settings(BLACK_MODEL_NAME)
@@ -81,18 +88,16 @@ def main():
         prompt_instructions=black_settings.custom_instructions,
     )
 
-    # Create game controller
     game_controller = GameController(white_player, black_player)
-    
-    # Create and run GUI
+
     app = MainWindow()
     game_controller.set_gui(app)
     app.update_model_names(white_player.name, black_player.name)
     app.set_available_models([white_player.name, black_player.name])
     _load_models_async(app, white_player, black_player)
-    
-    # Start the GUI main loop
+
     app.mainloop()
+
 
 if __name__ == "__main__":
     main()

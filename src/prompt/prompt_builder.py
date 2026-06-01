@@ -1,8 +1,20 @@
+"""Builds the text prompt sent to each LLM on every turn.
+
+The prompt is assembled from sections — board state, move history, legal move
+list, output instructions, and an optional retry prefix — controlled entirely
+by the active ``PromptProfile``. No game logic lives here.
+"""
+
 import chess
 from src.prompt.prompt_profiles import PromptProfile
 
 
 def build_legal_move_options(board: chess.Board) -> list[dict[str, object]]:
+    """Return a stable, 1-indexed list of all legal moves for *board*.
+
+    Each entry is ``{"index": int, "uci": str}``. The list is built once per
+    turn and reused across all retry attempts so indices remain consistent.
+    """
     return [
         {"index": index, "uci": move.uci()}
         for index, move in enumerate(board.legal_moves, start=1)
@@ -52,7 +64,8 @@ def _retry_prefix(retry_context: dict, profile: PromptProfile) -> str:
         header = tone_map.get(profile.retry_tone, tone_map["firm"])
         lines = [header, f"Failure type: {failure_type}."]
         if failure_type == "selection_out_of_range":
-            lines.append("Your previous response used an option number that is not in the current legal move list.")
+            lines.append("Your previous response used an option number that is not in the legal move list below.")
+            lines.append("The list shown below is the complete and current list for this position.")
             lines.append("Choose one valid option number only.")
         elif failure_type == "extra_text_detected":
             lines.append("Your previous response included extra text.")
@@ -95,6 +108,20 @@ def build_prompt(
     retry_context=None,
     legal_move_options: list[dict[str, object]] | None = None,
 ) -> str:
+    """Assemble the full prompt string for one move request.
+
+    Args:
+        board: Current board position.
+        move_history: SAN move history for the whole game.
+        side: ``"white"`` or ``"black"``.
+        profile: Formatting and output-mode settings.
+        custom_instructions: Extra model-specific instructions appended last.
+        retry_context: If set, a retry prefix is prepended explaining the
+            previous failure.  Keys: ``attempt``, ``max_attempts``,
+            ``failure_type``, ``previous_response``.
+        legal_move_options: Pre-built option list from ``build_legal_move_options``.
+            Built from *board* when omitted.
+    """
     sections = []
     strategy_block = (
         "Play the strongest legal move you can find in the current position.\n"

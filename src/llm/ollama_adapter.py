@@ -3,13 +3,27 @@ import re
 
 
 class MoveParseError(ValueError):
-    def __init__(self, message: str, raw_response: str = ""):
+    """Raised when no UCI move can be extracted from a model response.
+
+    The raw response is preserved on ``raw_response`` so upstream callers
+    (e.g. ``MoveResolver``) can attempt secondary parsing strategies.
+    """
+
+    def __init__(self, message: str, raw_response: str = "") -> None:
         super().__init__(message)
         self.raw_response = raw_response
 
 
 class OllamaAdapter:
-    def __init__(self, model_name: str, base_url: str, timeout: int = 30):
+    """HTTP client for the Ollama local-inference API.
+
+    Wraps the ``/api/generate`` endpoint and exposes two move-oriented
+    methods: ``get_response`` (raw text) and ``get_move`` (UCI-extracted).
+    All network errors are re-raised as standard ``ConnectionError`` or
+    ``TimeoutError`` so the controller's retry logic stays provider-agnostic.
+    """
+
+    def __init__(self, model_name: str, base_url: str, timeout: int = 30) -> None:
         self.model_name = model_name
         self.base_url = base_url
         self.timeout = timeout

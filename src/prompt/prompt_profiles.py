@@ -1,8 +1,28 @@
+"""Prompt profiles that control how the board position is presented to each model.
+
+Different LLMs perform best with different prompt layouts. A profile bundles
+all formatting decisions — board representation, move list format, output mode,
+and retry tone — so they can be chosen per-model without touching the controller.
+"""
+
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class PromptProfile:
+    """Immutable bundle of prompt-formatting and output-mode settings.
+
+    Attributes:
+        name: Unique identifier (also used as a display label).
+        move_output_mode: ``"index"`` (model picks a numbered option) or
+            ``"uci"`` (model outputs a UCI string directly).
+        legal_moves_format: How the legal move list is formatted —
+            ``"comma"``, ``"space"``, or ``"lines"``.
+        retry_tone: Tone of the retry message — ``"neutral"``, ``"firm"``,
+            or ``"strict"``.
+        strict_output_mode: When ``True``, appends a hard rejection warning
+            to the prompt.
+    """
     name: str
     include_fen: bool
     include_ascii_board: bool

@@ -1,3 +1,4 @@
 chess
 requests
+python-dotenv
 pyinstaller

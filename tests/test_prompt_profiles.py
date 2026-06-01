@@ -1,12 +1,7 @@
-import os
-import sys
 import unittest
 from dataclasses import replace
 
 import chess
-
-# Add project root to path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from src.prompt.prompt_builder import build_prompt
 from src.prompt.prompt_profiles import COMPACT_HARDLINE, DEFAULT_STRICT, GEMMA_UCI_HARDLINE, READABLE_BOARD

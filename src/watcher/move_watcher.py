@@ -1,4 +1,20 @@
 class MoveWatcher:
+    """Validates each LLM move attempt and decides whether to allow, retry, or forfeit.
+
+    The watcher is the enforcement layer of the constraint system. It receives
+    a context dict describing the current attempt and all prior attempts for
+    this turn, then returns a decision dict with keys:
+
+    - ``decision``: ``"allow"`` | ``"retry"`` | ``"forfeit"``
+    - ``reason_code``: machine-readable string (e.g. ``"ok"``, ``"illegal_move"``)
+    - ``message``: human-readable explanation
+    - ``force_retry``: bool — whether the controller must rebuild the prompt
+    - ``forfeit``: bool — shorthand for ``decision == "forfeit"``
+
+    When ``strict_extra_text`` is ``True``, legal moves that include surrounding
+    prose are rejected and retried rather than accepted with a warning.
+    """
+
     def __init__(self, strict_extra_text: bool = False):
         self.strict_extra_text = strict_extra_text
 

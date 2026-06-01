@@ -1,3 +1,52 @@
-/build
-/consolidated_code.txt
-/dist
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+MANIFEST
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment / secrets
+.env
+
+# Logs & runtime output
+runtime/logs/*.jsonl
+!runtime/logs/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# PyInstaller
+*.spec
+dist/
+build/
+
+# Consolidation utility output
+consolidated_code.txt
+
+# macOS
+.DS_Store
+
+# pytest cache
+.pytest_cache/

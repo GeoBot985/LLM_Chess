@@ -1,13 +1,9 @@
 import unittest
 from unittest.mock import MagicMock, patch
-import sys
-import os
 import json
+import os
 import time
 import chess
-
-# Add project root to path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from src.logging.turn_logger import TurnLogger
 from src.controller.game_controller import GameController
